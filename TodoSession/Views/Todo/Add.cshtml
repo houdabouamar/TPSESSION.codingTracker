@@ -1,0 +1,52 @@
+﻿@using TodoSession.Enum
+
+@model TodoSession.ViewModels.TodoAddVM
+
+@{
+    ViewData["Title"] = "Add";
+}
+
+<h1>Add</h1>
+
+<h4>TodoAddVM</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Add">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="libelle" class="control-label"></label>
+                <input asp-for="libelle" class="form-control" />
+                <span asp-validation-for="libelle" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="description" class="control-label"></label>
+                <textarea asp-for="description" class="form-control"></textarea>
+                <span asp-validation-for="description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="datelimite" class="control-label"></label>
+                <input asp-for="datelimite" class="form-control" />
+                <span asp-validation-for="datelimite" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="statut" class="control-label"></label>
+                TODO:<input type="radio" value="@(State.TODO)" asp-for="statut" checked />
+                DOING:<input type="radio" value="@(State.DOING)" asp-for="statut" />
+                DONE:<input type="radio" value="@(State.DONE)" asp-for="statut" />
+                <span asp-validation-for="statut" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

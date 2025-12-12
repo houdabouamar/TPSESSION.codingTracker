@@ -1,0 +1,155 @@
+﻿<h1> liste des todos </h1>
+le  nombre est @ViewBag.count
+@model List<Todo>
+
+@foreach (var t in Model)
+{
+    <p>@t.libelle - @t.datelimite</p>
+}
+
+
+<!-- Font Awesome pour les icônes -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    .todo-done {
+        text-decoration: line-through;
+        opacity: 0.7;
+    }
+
+    .todo-late {
+        background-color: #ffebee !important;
+        border-left: 4px solid #f44336;
+    }
+</style>
+
+<div class="container mt-4">
+    <h1><i class="fas fa-tasks"></i> Liste des TODOs</h1>
+    <p>Total: <strong>@ViewBag.count</strong> tâche(s)</p>
+    <hr />
+
+    <div class="mb-3">
+        <a asp-action="Add" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Ajouter un TODO
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Aucun TODO enregistré.
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Libellé</th>
+                    <th>Description</th>
+                    <th>Date limite</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var todo in Model)
+                {
+                    var rowClass = todo.statut == TodoSession.Enum.State.DONE ? "todo-done" : "";
+
+                    <tr class="@rowClass">
+                        <td>@todo.libelle</td>
+                        <td>@todo.description</td>
+                        <td>@todo.datelimite</td>
+                        <td>
+                            @if (todo.statut == TodoSession.Enum.State.TODO)
+                            {
+                                <span class="badge bg-secondary">TODO</span>
+                            }
+                            else if (todo.statut == TodoSession.Enum.State.DOING)
+                            {
+                                <span class="badge bg-warning text-dark">DOING</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">DONE</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@todo.Id" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Modifier
+                            </a>
+                            <button type="button" class="btn btn-sm btn-danger delete-btn"
+                                    data-id="@todo.Id"
+                                    data-libelle="@todo.libelle">
+                                <i class="fas fa-trash-alt"></i> Supprimer
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+<!-- Modal de confirmation suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Voulez-vous vraiment supprimer "<strong id="todoLibelle"></strong>" ?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let todoIdToDelete = null;
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                todoIdToDelete = this.dataset.id;
+                document.getElementById('todoLibelle').textContent = this.dataset.libelle;
+                deleteModal.show();
+            });
+        });
+
+        document.getElementById('confirmDelete').addEventListener('click', function() {
+            if (!todoIdToDelete) return;
+
+            fetch('@Url.Action("Delete", "Todo")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'id=' + encodeURIComponent(todoIdToDelete)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    deleteModal.hide();
+                    location.reload();
+                } else {
+                    alert('Erreur: ' + data.message);
+                }
+            });
+        });
+    </script>
+}
